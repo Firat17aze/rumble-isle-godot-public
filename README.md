@@ -48,6 +48,13 @@ into Godot ones.
 - `tools/sim/` is the TypeScript that runs beside the rules: character animation, effects, sound, three.js export
 - `tools/bake/`, `tools/audio/` and `tools/perf/` prepare assets, compare sound with the original and profile frames
 
+## Where it stands
+
+It plays the whole game on the iPhone: the lobby, matches on both islands at every team size, the shop, battle pass,
+ranked, friends and settings, with the same rules as the released game. It runs noticeably smoother than the web
+version: shaders are baked for the phone ahead of time, and characters, guns and islands stay loaded between matches.
+The next step is shipping it as an update of the App Store app, so players keep their accounts and progress.
+
 ## What's not here
 
 The match rules, the server, sign-in and purchase code, the update system, artwork and sounds are in a private
