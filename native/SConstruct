@@ -1,0 +1,14 @@
+#!/usr/bin/env python
+# Builds the jsbridge GDExtension (JsRuntime) for macOS (editor/desktop runs) and iOS (the app).
+env = SConscript("godot-cpp/SConstruct")
+env.Append(CPPPATH=["src/"])
+env.Append(LINKFLAGS=["-framework", "JavaScriptCore", "-framework", "AudioToolbox", "-framework", "CoreFoundation", "-framework", "ImageIO", "-framework", "CoreGraphics", "-framework", "Foundation"])
+sources = Glob("src/*.cpp") + Glob("src/*.mm")
+suffix = "{}.{}".format(env["platform"], env["target"])
+if env["platform"] == "macos":
+    library = env.SharedLibrary("../game/bin/libjsbridge.{}.framework/libjsbridge.{}".format(suffix, suffix), source=sources)
+elif env["platform"] == "ios":
+    library = env.StaticLibrary("../game/bin/libjsbridge.{}.a".format(suffix), source=sources)
+else:
+    library = env.SharedLibrary("../game/bin/libjsbridge{}{}".format(env["suffix"], env["SHLIBSUFFIX"]), source=sources)
+Default(library)
