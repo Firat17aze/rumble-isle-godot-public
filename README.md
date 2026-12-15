@@ -1,28 +1,45 @@
-# Rumble Isle: native client (code samples)
+# Rumble Isle
 
-Selected source from the native version of [Rumble Isle](https://apps.apple.com/app/id6829776397), a 40-player
-top-down battle royale for iPhone and iPad, built with Godot 4.7.
+Rumble Isle is a 40-player battle royale for iPhone and iPad. You drop onto an island, find a weapon and try to
+outlast everyone else while the storm closes in. It's out now on the
+[App Store](https://apps.apple.com/app/id6829776397).
 
-The match rules are TypeScript, shared with the game server. The native client runs them in Apple's JavaScriptCore
-through a C++ GDExtension, and Godot draws everything the player sees: the island, characters, HUD and effects.
+The current release runs in a web view. This repository has part of the native client that will replace it, built with
+Godot 4.7 and a C++ extension. It's still in development.
 
-## What is here
+## How it works
 
-| Path | What |
-| --- | --- |
-| `native/` | The GDExtension in C++ and Objective-C++: the JavaScript runtime, sound, haptics, text, device state |
-| `game/scripts/match/` | Camera, projectiles, loot, storm and the match view |
-| `game/scripts/actors/` | Characters, weapons and their overlays |
-| `game/scripts/hud/` | Match HUD, minimap, damage numbers |
-| `game/scripts/render/` | Scene mirroring, shader and pipeline warm-up, graphics quality |
-| `game/scripts/sim/` | The worker thread that steps the match, and its timing tools |
-| `game/scripts/world/` | The island |
-| `game/shaders/` | Hand-written Godot shaders |
-| `tools/` | Profiling and shader-pack tools |
+The rules of a match are written in TypeScript, and the game server runs the same code. Rather than rewrite them for
+Godot and keep two versions in step, we kept the original. On the phone it runs in JavaScriptCore, the JavaScript engine
+built into iOS, through a small extension (`native/src/js_runtime.cpp`). Godot takes care of the drawing and the input.
 
-## What is not here
+## Where to start reading
 
-The match rules, server, accounts, store, artwork and sound live in a private repository, so this code is for reading
-and does not build into a playable game.
+**Keeping the game smooth when the rules are slow.** iOS doesn't let an app compile JavaScript to machine code, so a busy
+late-game step can take 20 to 50 ms, longer than a whole frame. The rules run on their own thread and the picture stays
+one frame behind, so a slow step doesn't freeze the screen. See `game/scripts/sim/sim_worker.gd`.
 
-© Rumble Isle. All rights reserved. No licence to reuse this code is granted.
+**No hitch the first time something appears.** Godot prepares a shader the first time it meets a new kind of mesh, and on
+a freshly installed game that costs 20 to 100 ms each time. Early builds paused on the first parachute and on every new
+effect. `game/scripts/render/pipeline_bank.gd` now does that work while the player is in a menu or on a loading screen.
+
+**Emoji without the memory bill.** When the game's own fonts don't have a character, Godot's fallback loads the entire
+system font: 180 MB of memory for a single emoji. `native/src/native_text.cpp` asks iOS to draw just that character into
+a small image instead.
+
+**Adapting to the phone.** On Auto, the game lowers its resolution first when frames run long, and only then cuts
+shadows and particles. The rules, and the timings behind them, are in `game/scripts/render/graphics_quality.gd`.
+
+## Layout
+
+- `native/` is the C++ and Objective-C++ extension: the JavaScript runtime, sound, text, haptics and other iOS features
+- `game/scripts/` is the Godot side: the match, HUD, minimap, characters, island and rendering
+- `game/shaders/` has the shaders for the world, water, characters and weapons
+- `tools/` has the scripts we use to find out where the time goes in a frame
+
+## What's not here
+
+The match rules, server, accounts, shop, artwork and sounds are in a private repository, so this code won't build into a
+playable game. It's published for reading only.
+
+© Rumble Isle. All rights reserved.
