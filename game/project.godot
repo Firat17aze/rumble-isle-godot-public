@@ -1,0 +1,79 @@
+; Rumble Isle: the Godot (native) version of the game. See ../README.md.
+config_version=5
+
+[application]
+
+config/name="Rumble Isle (Godot)"
+config/version="0.1"
+config/features=PackedStringArray("4.7", "Mobile")
+run/main_scene="res://scenes/boot.tscn"
+
+[rendering]
+
+renderer/rendering_method="mobile"
+; The same on the Mac and the phone: part of the ID of every baked shader (render_forward_mobile.cpp). Godot's own defaults
+; differ (on / off on phones), so the phone used none of them and compiled all from source after every install or update.
+reflections/sky_reflections/texture_array_reflections=false
+reflections/sky_reflections/texture_array_reflections.mobile=false
+; Only the flag Godot's renderer starts with (game/scripts/render/pipeline_bank.gd); app.gd turns it off for the screen.
+viewport/hdr_2d=true
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=2
+
+[autoload]
+
+DevShot="*res://scripts/dev_shot.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/handheld/orientation=4
+
+[audio]
+
+; The live game's session is "ambient" (platform/audioSession.ts): other apps' music plays on, the silent switch mutes.
+general/ios/session_category=0
+
+[shader_globals]
+
+day_sky={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+day_ground={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+day_hemi={
+"type": "float",
+"value": 1.0
+}
+day_env={
+"type": "float",
+"value": 0.0
+}
+chest_light_at={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+chest_light={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+fx_under={
+"type": "vec3",
+"value": Vector3(0.72, 0.68, 0.55)
+}
+fx_exposure={
+"type": "float",
+"value": 1.15
+}
+fx_fog_color={
+"type": "vec3",
+"value": Vector3(0.8, 0.88, 0.95)
+}
+fx_fog_range={
+"type": "vec2",
+"value": Vector2(150, 360)
+}
